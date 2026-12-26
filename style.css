@@ -94,7 +94,7 @@ a { color: var(--hot); }
 .badge { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: calc(var(--size) * .5); }
 .level { position: absolute; top: calc(100% - 4px); left: 50%; transform: translateX(-50%); font-size: 12px; }
 .badge, .level, .name { font-weight: 800; white-space: nowrap; color: #fff; paint-order: stroke fill; -webkit-text-stroke: 4px #14161b; line-height: 1; }
-.badge { color: var(--hot); }
+.badge { color: var(--hot); z-index: 201; } /* Leaflet gives icons z-index 200 */
 .level { color: #ffe9b0; }
 .name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 16px; text-transform: uppercase; }
 .region { z-index: 1; }

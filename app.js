@@ -24,7 +24,11 @@
   const found = new Set(store.get("found", []));
   const opts = { size: 36, cluster: true, levels: true, hideFound: false, ...store.get("options", {}) };
   const small = () => matchMedia("(max-width: 720px)").matches;
-  const all = () => [...data.markers, ...mine];
+  // A category can list plain `points: [[x, y], ...]` instead of one marker each.
+  const fixed = [...data.markers, ...data.categories.flatMap(c => (c.points || []).map(([x, y]) =>
+    ({ id: `${c.id}-${x}-${y}`, cat: c.id, x, y, name: c.single || c.name, level: c.level, source: c.source })))];
+  const groupName = Object.fromEntries(data.groups.map(g => [g.id, g.name]));
+  const all = () => [...fixed, ...mine];
   const inCat = id => all().filter(m => m.cat === id);
   const title = m => m.name || catOf[m.cat].name;
   const color = m => m.color || catOf[m.cat].color;
@@ -127,7 +131,7 @@
     } else {
       box.append(el("h3", { textContent: title(m) }));
     }
-    box.append(el("p", { className: "kind", textContent: cat.name + (m.level ? ` · Level ${m.level}` : "") }));
+    box.append(el("p", { className: "kind", textContent: (cat.name === title(m) ? groupName[cat.group] : cat.name) + (m.level ? ` · Level ${m.level}` : "") }));
     if (m.text) box.append(el("p", { textContent: m.text }));
     if (m.needs) box.append(el("p", { textContent: "Bring these to open the gate:" }), el("ul", {}, ...m.needs.map(n => el("li", { textContent: n }))));
     if (m.approx) box.append(el("p", { className: "warn", textContent: "Approximate position" }));
@@ -170,7 +174,7 @@
     try { history.replaceState(null, "", url); } catch { /* opened from a file */ }
   }
   function fromHash() {
-    const m = data.markers.find(x => x.id === location.hash.slice(1));
+    const m = fixed.find(x => x.id === location.hash.slice(1));
     if (m) goTo(m);
     return !!m;
   }
@@ -252,7 +256,9 @@
   $("zoom-out").append(icon(icons.ui("minus")));
   $("zoom-fit").append(icon(icons.ui("fit")));
   $("copy-code").append(icon(icons.ui("copy")), cfg.islandCode);
-  $("credits").append("Play the island: ", el("a", { href: cfg.islandUrl, target: "_blank", rel: "noopener", textContent: "Aetheria by CooliSushi" }));
+  const out = (href, text) => el("a", { href, target: "_blank", rel: "noopener", textContent: text });
+  $("credits").append("Play the island: ", out(cfg.islandUrl, "Aetheria by CooliSushi"), ". Locations from: ",
+    ...Object.values(data.sources).flatMap((s, i) => [i ? ", " : "", out(s.url, s.label)]), ".");
 
   $("menu").onclick = () => toggleSide();
   $("copy-code").onclick = () => copy(cfg.islandCode, "Island code copied");

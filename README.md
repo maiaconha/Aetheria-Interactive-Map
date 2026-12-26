@@ -17,7 +17,7 @@ The repository contains an original placeholder drawing, not Aetheria's artwork.
 
 ## Add or correct locations
 
-Edit `data/markers.js`. Positions are pixels from the top left of a 1706 x 922 image. To get them, place markers with the pencil tool and use "Copy my markers as data", then replace `CATEGORY` with a category id.
+Edit `data/markers.js`. Positions are pixels from the top left of a 1706 x 922 image. To get them, place markers with the pencil tool and use "Copy my markers as data", then replace `CATEGORY` with a category id. For many identical spots, give the category a `points: [[x, y], ...]` list instead of one marker each.
 
 ## Where the data comes from
 

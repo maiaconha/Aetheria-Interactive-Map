@@ -8,6 +8,12 @@
     crystal: '<path d="M18 40L14 18l9-12 9 12-3 22z" fill="var(--c)"/><path d="M23 6l9 12-3 22h-5z" fill="#000" opacity=".2"/><path d="M14 40L6 28l5-6 7 18zM32 40l3-15 6 4-3 11z" fill="var(--c)"/><path d="M18 18l5-9v28z" fill="#fff" opacity=".45"/>',
     dragon: '<path d="M10 6c1 6 4 9 8 11h12c4-2 7-5 8-11 4 8 3 14-1 18l-4 11-6 7h-6l-6-7-4-11c-4-4-5-10-1-18z" fill="var(--c)"/><path d="M24 17h6c4-2 7-5 8-11 4 8 3 14-1 18l-4 11-6 7h-3z" fill="#000" opacity=".18"/><path d="M14.5 23l7 3-3 3.5zM33.5 23l-7 3 3 3.5z" fill="#fff4b0"/><path d="M21 37h.1M27 37h.1" stroke="#1b1d22" stroke-width="3" stroke-linecap="round"/>',
     region: '<path d="M10 42V7M10 8h26l-6 8 6 8H10" fill="var(--c)" stroke="var(--c)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>',
+    npc: '<circle cx="24" cy="14" r="9" fill="var(--c)"/><path d="M8 42c0-11 6-17 16-17s16 6 16 17z" fill="var(--c)"/><path d="M24 25c10 0 16 6 16 17H24z" fill="#000" opacity=".15"/>',
+    statue: '<path d="M12 42h24v-6H12z" fill="var(--c)"/><path d="M24 6c5 4 8 10 8 16 0 5-3 9-5 13h-6c-2-4-5-8-5-13 0-6 3-12 8-16z" fill="var(--c)"/><path d="M15 14C8 14 5 19 5 26c5 0 9 0 12 4zM33 14c7 0 10 5 10 12-5 0-9 0-12 4z" fill="var(--c)"/><path d="M24 6c5 4 8 10 8 16 0 5-3 9-5 13h-3z" fill="#000" opacity=".15"/>',
+    shop: '<path d="M10 22h28v19H10z" fill="#fff3d6"/><path d="M8 9h32l4 11c0 6-7 6-8 1-1 5-8 5-8 0-1 5-7 5-8 0 0 5-7 5-8 0-1 5-8 5-8-1z" fill="var(--c)"/><path d="M20 28h8v13h-8z" fill="#7a5230"/>',
+    creature: '<path d="M24 23c7 0 13 7 13 13 0 5-4 6-7 5-4-1-8-1-12 0-3 1-7 0-7-5 0-6 6-13 13-13z" fill="var(--c)"/><g fill="var(--c)"><ellipse cx="9" cy="22" rx="4.5" ry="6"/><ellipse cx="18" cy="12" rx="4.7" ry="6.5"/><ellipse cx="30" cy="12" rx="4.7" ry="6.5"/><ellipse cx="39" cy="22" rx="4.5" ry="6"/></g>',
+    event: '<path d="M24 4l5.5 13 14 1.2-10.6 9.2 3.2 13.8L24 33.8 11.9 41.2l3.2-13.8L4.5 18.2l14-1.2z" fill="var(--c)"/><path d="M24 14v11M24 29v.1" stroke="#1b1d22" stroke-width="4.5" stroke-linecap="round"/>',
+    boss: '<path d="M7 20C7 10 14 5 24 5s17 5 17 15c0 6-2 9-6 12v9H13v-9c-4-3-6-6-6-12z" fill="var(--c)"/><circle cx="17" cy="21" r="4.5" fill="#1b1d22"/><circle cx="31" cy="21" r="4.5" fill="#1b1d22"/><path d="M24 26l-2.5 5h5zM19 36v5M24 36v5M29 36v5" stroke="#1b1d22" stroke-width="2" fill="#1b1d22"/>',
     pin: '<path d="M24 44C14 32 10 26 10 19a14 14 0 0 1 28 0c0 7-4 13-14 25z" fill="var(--c)"/><circle cx="24" cy="19" r="5.5" fill="#fff"/>'
   };
   const ui = {
