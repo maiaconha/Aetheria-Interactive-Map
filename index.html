@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aetheria map</title>
+<meta name="claude:search" content="Interactive map of Aetheria, a Fortnite Creative RPG island. Filter fast travel points, ores, wood, plants, crystals and dragon lairs, search for a place, mark what you have found and add your own markers. Dark sidebar beside a full-screen fantasy island map, like a game map website.">
+<meta name="description" content="Unofficial interactive map of Aetheria, the Fortnite Creative RPG: fast travel, gathering spots and dragon lairs.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="menu" class="icon-btn" aria-label="Show or hide the marker list" aria-expanded="true" aria-controls="side"></button>
+  <img src="assets/icon.svg" alt="" width="30" height="30">
+  <h1>Aetheria <span>Map</span></h1>
+  <button id="copy-code" type="button" title="Copy the island code"></button>
+</header>
+
+<main>
+  <aside id="side" aria-label="Markers">
+    <div class="tools">
+      <label class="search"><span id="search-icon"></span>
+        <input id="search" type="search" placeholder="Search markers..." aria-label="Search markers" autocomplete="off">
+      </label>
+      <div class="pair">
+        <button id="show-all" type="button">Show all</button>
+        <button id="hide-all" type="button">Hide all</button>
+      </div>
+    </div>
+    <div id="results" hidden></div>
+    <div id="groups"></div>
+    <footer>
+      <p id="credits"></p>
+      <p>Unofficial fan project. Not affiliated with or endorsed by Epic Games or the creator of Aetheria.</p>
+    </footer>
+  </aside>
+
+  <div id="map" aria-label="Map of Aetheria"></div>
+
+  <div class="controls top" role="group" aria-label="Map tools">
+    <button id="edit" type="button" class="icon-btn" aria-label="Add your own marker" title="Add your own marker" aria-pressed="false"></button>
+    <button id="settings" type="button" class="icon-btn" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings-panel"></button>
+  </div>
+  <div class="controls bottom" role="group" aria-label="Zoom">
+    <button id="zoom-in" type="button" class="icon-btn" aria-label="Zoom in" title="Zoom in"></button>
+    <button id="zoom-out" type="button" class="icon-btn" aria-label="Zoom out" title="Zoom out"></button>
+    <button id="zoom-fit" type="button" class="icon-btn" aria-label="Fit the whole map" title="Fit the whole map"></button>
+  </div>
+
+  <section id="settings-panel" class="panel" aria-label="Settings" hidden>
+    <h2>Settings</h2>
+    <label class="row">Marker size <input id="set-size" type="range" min="24" max="52" step="2"></label>
+    <label class="row"><input id="set-cluster" type="checkbox"> Group nearby markers</label>
+    <label class="row"><input id="set-levels" type="checkbox"> Show gathering levels</label>
+    <label class="row"><input id="set-found" type="checkbox"> Hide markers I found</label>
+    <button id="reset-found" type="button">Reset found markers</button>
+  </section>
+
+  <section id="edit-panel" class="panel" aria-label="Your markers" hidden>
+    <h2>Your markers</h2>
+    <p>Click the map to place a marker. They are saved in this browser only.</p>
+    <p id="coords">Position: move over the map</p>
+    <button id="copy-mine" type="button">Copy my markers as data</button>
+  </section>
+
+  <p id="notice" hidden></p>
+  <p id="toast" role="status" aria-live="polite"></p>
+</main>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="data/config.js"></script>
+<script src="data/markers.js"></script>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
