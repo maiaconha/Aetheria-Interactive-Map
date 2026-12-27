@@ -256,7 +256,9 @@
     });
     // Identical spots, such as every Copper Ore, become one result.
     const many = cats.filter(c => c.points && hits.some(m => m.cat === c.id));
-    const single = hits.filter(m => !catOf[m.cat].points || (m.name !== catOf[m.cat].name && words.every(w => plain(title(m)).includes(w))));
+    const named = m => words.every(w => plain(title(m)).includes(w));
+    // Spots with the words in their name come before spots that only mention them.
+    const single = hits.filter(m => !catOf[m.cat].points || (m.name !== catOf[m.cat].name && named(m))).sort((a, b) => named(b) - named(a));
     const made = Object.keys(recipes).filter(name => words.every(w => plain(name).includes(w)));
     const cards = made.slice(0, 8).map(name => el("div", { className: "recipe" }, el("h3", {}, data.items?.[name] ? picture(data.items[name], "item-pic") : null, name),
       el("ul", {}, ...Object.entries(recipes[name].needs).map(([item, n]) => el("li", {}, `${n} `, itemLink(item)))),
