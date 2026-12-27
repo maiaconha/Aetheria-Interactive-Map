@@ -337,6 +337,38 @@
     if (!before.length) return toast("Nothing is marked as found");
     found.clear(); store.set("found", []); refresh(); toast("Found markers reset");
   };
+  // A backup is text, so it also works where the browser blocks downloads.
+  // Restoring only adds: nothing already saved in this browser is changed or removed.
+  function readBackup(text) {
+    let b;
+    try { b = JSON.parse(text); } catch { return null; }
+    if (b?.app !== "aetheria-map" || !Array.isArray(b.found) || !Array.isArray(b.mine)) return null;
+    const str = (v, max) => typeof v === "string" ? v.slice(0, max) : "";
+    return {
+      found: b.found.filter(id => typeof id === "string"),
+      mine: b.mine.filter(m => m && /^mine-\w+$/.test(m.id) && isMine(m) && m.x >= 0 && m.x <= W && m.y >= 0 && m.y <= H)
+        .map(m => ({ id: m.id, cat: m.cat, x: +m.x, y: +m.y, name: str(m.name, 60), text: str(m.text, 500) }))
+    };
+  }
+  $("backup-copy").onclick = () => {
+    if (!found.size && !mine.length) return toast("There is nothing to back up yet");
+    const text = JSON.stringify({ app: "aetheria-map", version: 1, found: [...found], mine });
+    // Also shown in the box, to copy by hand if the browser blocks copying.
+    $("backup-text").value = text;
+    copy(text, "Backup copied");
+  };
+  $("backup-restore").onclick = () => {
+    const b = readBackup($("backup-text").value.trim());
+    if (!b) return toast("That is not a backup from this map");
+    const before = found.size, have = new Set(mine.map(m => m.id));
+    b.found.forEach(id => found.add(id));
+    const added = b.mine.filter(m => !have.has(m.id) && have.add(m.id));
+    mine.push(...added);
+    added.forEach(m => shown.add(m.cat));
+    store.set("found", [...found]); store.set("mine", mine); store.set("shown", [...shown]);
+    $("backup-text").value = ""; refresh();
+    toast(`Restored: ${found.size - before} found, ${added.length} of your markers`);
+  };
   function applySize() { document.documentElement.style.setProperty("--size", opts.size + "px"); }
 
   map.on("mousemove", e => { if (!$("edit-panel").hidden) $("coords").textContent = `Position: x ${Math.round(e.latlng.lng)}, y ${Math.round(H - e.latlng.lat)}`; });

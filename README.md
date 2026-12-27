@@ -5,6 +5,7 @@ An unofficial interactive map of [Aetheria](https://www.fortnite.com/@coolisushi
 - Pan and zoom, with filters for regions, fast travel, ores, wood, plants, crystals and dragon lairs
 - Search, a link to every marker, and "Mark found" progress saved in the browser
 - Your own chest, quest and other markers with notes, placed with the pencil tool
+- Backup of your progress and markers as text, to restore in another browser or device
 - Works on desktop and phone
 
 ## Run it
