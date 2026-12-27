@@ -126,7 +126,7 @@ img.mi { object-fit: contain; filter: drop-shadow(0 0 1px #000) drop-shadow(0 1p
 .pop li { background: var(--tile); border-radius: 6px; padding: 4px 8px; }
 .pop li small { display: block; color: var(--soft); font-weight: 400; }
 .pop .item { margin-bottom: 4px !important; }
-.pop .steps { clear: both; max-height: 230px; overflow-y: auto; margin: 0 0 10px; padding: 0 0 0 20px; font-size: 14px; font-weight: 400; }
+.pop .steps { clear: both; max-height: max(230px, 42vh); overflow-y: auto; margin: 0 0 10px; padding: 0 0 0 20px; font-size: 14px; font-weight: 400; }
 .pop .steps li { background: none; padding: 2px 0; }
 .pop .steps b { font-weight: 700; }
 .pop .warn { color: var(--hot); }
