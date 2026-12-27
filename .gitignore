@@ -1,0 +1,5 @@
+# The real map image stays out of this public repository until its creator gives permission.
+# Save it as assets/map-local.png on your own computer and the site will use it.
+assets/map-local.*
+.DS_Store
+Thumbs.db
