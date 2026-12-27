@@ -32,7 +32,12 @@
   const small = () => matchMedia("(max-width: 720px)").matches;
   // A category can list plain `points: [[x, y], ...]` instead of one marker each.
   const fixed = [...data.markers, ...data.categories.flatMap(c => (c.points || []).map(([x, y]) =>
-    ({ id: `${c.id}-${x}-${y}`, cat: c.id, x, y, name: c.single || c.name, level: c.level, source: c.source })))];
+    ({ id: `${c.id}-${x}-${y}`, cat: c.id, x, y, name: c.single || c.name, level: c.level, text: c.text, source: c.source })))];
+  // Optional crafting recipes: { "Item": { needs: { "Other item": count }, note } }
+  const recipes = data.recipes || {};
+  const uses = {};
+  for (const [made, r] of Object.entries(recipes)) for (const [item, n] of Object.entries(r.needs)) (uses[item] ||= []).push([made, n]);
+  const drops = m => m.drops || catOf[m.cat].drops || [];
   const groupName = Object.fromEntries(data.groups.map(g => [g.id, g.name]));
   const all = () => [...fixed, ...mine];
   const inCat = id => all().filter(m => m.cat === id);
@@ -146,6 +151,10 @@
     if (!own) box.append(el("p", { className: "kind", textContent: (cat.name === title(m) ? groupName[cat.group] : cat.name) + (m.level ? ` · Level ${m.level}` : "") }));
     if (m.text && !own) box.append(el("p", { textContent: m.text }));
     if (m.needs) box.append(el("p", { textContent: "Bring these to open the gate:" }), el("ul", {}, ...m.needs.map(n => el("li", { textContent: n }))));
+    for (const item of drops(m)) {
+      box.append(el("p", { className: "item" }, m.drops ? "Drops " : "Used for ", m.drops ? itemLink(item) : ""));
+      if (uses[item]) box.append(el("ul", {}, ...uses[item].map(([made, n]) => el("li", {}, itemLink(made), el("small", { textContent: `needs ${n}` })))));
+    }
     if (m.approx) box.append(el("p", { className: "warn", textContent: "Approximate position" }));
 
     const acts = el("div", { className: "acts" });
@@ -173,6 +182,13 @@
     const src = data.sources[m.source];
     if (src) box.append(el("p", { className: "src" }, "Source: ", el("a", { href: src.url, target: "_blank", rel: "noopener", textContent: src.label })));
     return box;
+  }
+
+  // Opens the search on an item, which lists its recipe and everything that drops it.
+  function itemLink(item) {
+    const b = el("button", { type: "button", className: "link", textContent: item });
+    b.onclick = () => { toggleSide(true); $("search").value = item; search(); $("side").scrollTop = 0; };
+    return b;
   }
 
   function goTo(m) {
@@ -227,15 +243,27 @@
     $("groups").hidden = !!words.length; $("results").hidden = !words.length;
     if (!words.length) return;
     const hits = all().filter(m => {
-      const hay = plain([title(m), catOf[m.cat].name, m.level ? `level ${m.level} lv ${m.level}` : "", m.text, ...(m.needs || [])].join(" "));
+      const hay = plain([title(m), catOf[m.cat].name, m.level ? `level ${m.level} lv ${m.level}` : "", m.text, ...(m.needs || []), ...drops(m)].join(" "));
       return words.every(w => hay.includes(w));
     });
-    $("results").replaceChildren(...(hits.length ? hits.slice(0, 60).map(m => {
+    // Identical spots, such as every Copper Ore, become one result.
+    const many = cats.filter(c => c.points && hits.some(m => m.cat === c.id));
+    const single = hits.filter(m => !catOf[m.cat].points || (m.name !== catOf[m.cat].name && words.every(w => plain(title(m)).includes(w))));
+    const made = Object.keys(recipes).filter(name => words.every(w => plain(name).includes(w)));
+    const cards = made.slice(0, 8).map(name => el("div", { className: "recipe" }, el("h3", { textContent: name }),
+      el("ul", {}, ...Object.entries(recipes[name].needs).map(([item, n]) => el("li", {}, `${n} `, itemLink(item)))),
+      recipes[name].note ? el("p", { textContent: recipes[name].note }) : null));
+    $("results").replaceChildren(...cards, ...(hits.length ? [...many.map(c => {
+      const b = el("button", { type: "button", className: "result" }, icon(icons.marker(c.icon)), el("span", {}, c.name, el("small", { textContent: `Show all ${inCat(c.id).length} spots on the map` })));
+      b.style.setProperty("--c", c.color);
+      b.onclick = () => { if (small()) toggleSide(false); setShown([c.id], true); map.fitBounds(L.latLngBounds(inCat(c.id).map(pos)), { padding: [60, 60], maxZoom: 1 }); };
+      return b;
+    }), ...single.slice(0, 60).map(m => {
       const b = el("button", { type: "button", className: "result" }, icon(icons.marker(catOf[m.cat].icon)), el("span", {}, title(m), el("small", { textContent: catOf[m.cat].name + (m.level ? ` · Level ${m.level}` : "") })));
       b.style.setProperty("--c", color(m));
       b.onclick = () => goTo(m);
       return b;
-    }) : [el("p", { textContent: "No results" })]));
+    })] : made.length ? [] : [el("p", { textContent: "No results" })]));
   }
   function refresh() { sidebar(); search(); draw(); }
 

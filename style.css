@@ -57,6 +57,13 @@ aside { width: var(--side-w); flex: none; background: var(--side); overflow-y: a
 
 #results { padding: 0 12px 12px; display: grid; gap: 6px; }
 #results p { margin: 8px 4px; color: var(--soft); }
+.recipe { background: var(--tile); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.recipe h3 { margin: 0 0 4px; font-size: 16px; }
+.recipe ul { margin: 0; padding: 0; list-style: none; }
+.recipe li { padding: 2px 0; }
+#results .recipe p { margin: 6px 0 0; font-size: 14px; font-weight: 400; }
+.link { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--soft); text-underline-offset: 3px; }
+.link:hover { color: var(--hot); background: none; }
 .result { display: flex; align-items: center; gap: 10px; min-height: 48px; text-align: left; line-height: 1.25; }
 .result .mi { width: 28px; height: 28px; flex: none; }
 .result small { display: block; color: var(--soft); font-weight: 400; }
@@ -109,8 +116,10 @@ a { color: var(--hot); }
 .pop h3 { margin: 0 24px 2px 0; font-size: 18px; line-height: 1.2; overflow-wrap: anywhere; }
 .leaflet-popup-content .pop p { margin: 0 0 8px; font-weight: 400; font-size: 14px; overflow-wrap: anywhere; }
 .leaflet-popup-content .pop .kind { color: var(--soft); }
-.pop ul { margin: 0 0 10px; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 13px; }
+.pop ul { max-height: 190px; overflow-y: auto; margin: 0 0 10px; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 13px; }
 .pop li { background: var(--tile); border-radius: 6px; padding: 4px 8px; }
+.pop li small { display: block; color: var(--soft); font-weight: 400; }
+.pop .item { margin-bottom: 4px !important; }
 .pop .warn { color: var(--hot); }
 .pop .acts { display: flex; gap: 8px; }
 .pop .acts button { flex: 1; }
