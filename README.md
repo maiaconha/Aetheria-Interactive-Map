@@ -4,7 +4,7 @@ An unofficial interactive map of [Aetheria](https://www.fortnite.com/@coolisushi
 
 - Pan and zoom, with filters for regions, fast travel, ores, wood, plants, crystals and dragon lairs
 - Search, a link to every marker, and "Mark found" progress saved in the browser
-- Your own markers, placed with the pencil tool
+- Your own chest, quest and other markers with notes, placed with the pencil tool
 - Works on desktop and phone
 
 ## Run it
@@ -17,7 +17,7 @@ The repository contains an original placeholder drawing, not Aetheria's artwork.
 
 ## Add or correct locations
 
-Edit `data/markers.js`. Positions are pixels from the top left of a 1706 x 922 image. To get them, place markers with the pencil tool and use "Copy my markers as data", then replace `CATEGORY` with a category id. For many identical spots, give the category a `points: [[x, y], ...]` list instead of one marker each.
+Edit `data/markers.js`. Positions are pixels from the top left of a 1706 x 922 image. To get them, place markers with the pencil tool and use "Copy my markers as data", then replace `CATEGORY` with a category id. Copied chests and quests use the ids `chest` and `quest`, so add categories with those ids first. For many identical spots, give the category a `points: [[x, y], ...]` list instead of one marker each.
 
 ## Where the data comes from
 

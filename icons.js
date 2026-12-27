@@ -14,6 +14,8 @@
     creature: '<path d="M24 23c7 0 13 7 13 13 0 5-4 6-7 5-4-1-8-1-12 0-3 1-7 0-7-5 0-6 6-13 13-13z" fill="var(--c)"/><g fill="var(--c)"><ellipse cx="9" cy="22" rx="4.5" ry="6"/><ellipse cx="18" cy="12" rx="4.7" ry="6.5"/><ellipse cx="30" cy="12" rx="4.7" ry="6.5"/><ellipse cx="39" cy="22" rx="4.5" ry="6"/></g>',
     event: '<path d="M24 4l5.5 13 14 1.2-10.6 9.2 3.2 13.8L24 33.8 11.9 41.2l3.2-13.8L4.5 18.2l14-1.2z" fill="var(--c)"/><path d="M24 14v11M24 29v.1" stroke="#1b1d22" stroke-width="4.5" stroke-linecap="round"/>',
     boss: '<path d="M7 20C7 10 14 5 24 5s17 5 17 15c0 6-2 9-6 12v9H13v-9c-4-3-6-6-6-12z" fill="var(--c)"/><circle cx="17" cy="21" r="4.5" fill="#1b1d22"/><circle cx="31" cy="21" r="4.5" fill="#1b1d22"/><path d="M24 26l-2.5 5h5zM19 36v5M24 36v5M29 36v5" stroke="#1b1d22" stroke-width="2" fill="#1b1d22"/>',
+    chest: '<path d="M6 22c0-8 5-12 11-12h14c6 0 11 4 11 12z" fill="var(--c)"/><path d="M6 22h36v17H6z" fill="var(--c)"/><path d="M6 22h36v17H6z" fill="#000" opacity=".2"/><path d="M6 20h36v5H6z" fill="#fff3d6"/><path d="M20 18h8v12h-8z" fill="#fff3d6"/><path d="M24 22v4" stroke="#1b1d22" stroke-width="3" stroke-linecap="round"/>',
+    quest: '<path d="M18 5h12l-2 25h-8z" fill="var(--c)"/><circle cx="24" cy="38" r="5" fill="var(--c)"/><path d="M24 5h6l-2 25h-4z" fill="#000" opacity=".15"/>',
     pin: '<path d="M24 44C14 32 10 26 10 19a14 14 0 0 1 28 0c0 7-4 13-14 25z" fill="var(--c)"/><circle cx="24" cy="19" r="5.5" fill="#fff"/>'
   };
   const ui = {

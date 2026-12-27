@@ -14,9 +14,15 @@
     set(key, value) { try { localStorage.setItem("aetheria:" + key, JSON.stringify(value)); } catch { /* private mode */ } }
   };
 
-  const MINE = { id: "mine", group: "mine", name: "My Markers", icon: "pin", color: "#ff7ab8", on: true };
+  // Kinds of marker people can place themselves. `data` is the category id used when copying.
+  const MINE = [
+    { id: "my-chest", group: "mine", name: "My Chests", one: "Chest", data: "chest", icon: "chest", color: "#e0a03a", on: true },
+    { id: "my-quest", group: "mine", name: "My Quests", one: "Quest", data: "quest", icon: "quest", color: "#ffd84a", on: true },
+    { id: "mine", group: "mine", name: "My Markers", one: "Other", data: "CATEGORY", icon: "pin", color: "#ff7ab8", on: true }
+  ];
+  const isMine = m => MINE.some(c => c.id === m.cat);
   const groups = [...data.groups, { id: "mine", name: "Yours" }];
-  const cats = [...data.categories, MINE];
+  const cats = [...data.categories, ...MINE];
   const catOf = Object.fromEntries(cats.map(c => [c.id, c]));
   const mine = store.get("mine", []);
   const shown = new Set(store.get("shown", cats.filter(c => c.on).map(c => c.id)));
@@ -120,38 +126,45 @@
   }
 
   function popup(m) {
-    const cat = catOf[m.cat], own = m.cat === "mine";
+    const cat = catOf[m.cat], own = isMine(m);
     const box = el("div", { className: "pop" });
     if (own) {
       const name = el("input", { id: "mine-name", value: m.name, maxLength: 60 });
       name.setAttribute("aria-label", "Marker name");
       name.oninput = () => { m.name = name.value; store.set("mine", mine); };
       name.onkeydown = e => { if (e.key === "Enter") map.closePopup(); };
-      box.append(name);
+      const kind = el("select", {}, ...MINE.map(c => el("option", { value: c.id, textContent: c.one })));
+      kind.value = m.cat; kind.setAttribute("aria-label", "Marker type");
+      kind.onchange = () => { m.cat = kind.value; shown.add(m.cat); store.set("shown", [...shown]); store.set("mine", mine); refresh(); };
+      const note = el("textarea", { value: m.text || "", maxLength: 500, rows: 3, placeholder: "Notes" });
+      note.setAttribute("aria-label", "Notes");
+      note.oninput = () => { m.text = note.value; store.set("mine", mine); };
+      box.append(name, kind, note);
     } else {
       box.append(el("h3", { textContent: title(m) }));
     }
-    box.append(el("p", { className: "kind", textContent: (cat.name === title(m) ? groupName[cat.group] : cat.name) + (m.level ? ` · Level ${m.level}` : "") }));
-    if (m.text) box.append(el("p", { textContent: m.text }));
+    if (!own) box.append(el("p", { className: "kind", textContent: (cat.name === title(m) ? groupName[cat.group] : cat.name) + (m.level ? ` · Level ${m.level}` : "") }));
+    if (m.text && !own) box.append(el("p", { textContent: m.text }));
     if (m.needs) box.append(el("p", { textContent: "Bring these to open the gate:" }), el("ul", {}, ...m.needs.map(n => el("li", { textContent: n }))));
     if (m.approx) box.append(el("p", { className: "warn", textContent: "Approximate position" }));
 
     const acts = el("div", { className: "acts" });
     if (own) {
       const del = el("button", { type: "button", textContent: "Delete" });
-      del.onclick = () => { mine.splice(mine.indexOf(m), 1); store.set("mine", mine); found.delete(m.id); map.closePopup(); refresh(); };
+      del.onclick = () => { mine.splice(mine.indexOf(m), 1); store.set("mine", mine); found.delete(m.id); store.set("found", [...found]); map.closePopup(); refresh(); };
       acts.append(del);
-    } else {
-      if (!cat.label) {
-        const btn = el("button", { type: "button" });
-        const paint = () => { const on = found.has(m.id); btn.textContent = on ? "Found" : "Mark found"; btn.classList.toggle("done", on); btn.setAttribute("aria-pressed", on); };
-        btn.onclick = () => {
-          found.has(m.id) ? found.delete(m.id) : found.add(m.id);
-          store.set("found", [...found]); paint(); sidebar();
-          drawn.get(m.id)?.getElement()?.classList.toggle("found", found.has(m.id));
-        };
-        paint(); acts.append(btn);
-      }
+    }
+    if (!cat.label) {
+      const btn = el("button", { type: "button" });
+      const paint = () => { const on = found.has(m.id); btn.textContent = on ? "Found" : "Mark found"; btn.classList.toggle("done", on); btn.setAttribute("aria-pressed", on); };
+      btn.onclick = () => {
+        found.has(m.id) ? found.delete(m.id) : found.add(m.id);
+        store.set("found", [...found]); paint(); sidebar();
+        drawn.get(m.id)?.getElement()?.classList.toggle("found", found.has(m.id));
+      };
+      paint(); acts.append(btn);
+    }
+    if (!own) {
       const link = el("button", { type: "button", textContent: "Copy link" });
       link.onclick = () => copy(location.href.split("#")[0] + "#" + m.id, "Link copied");
       acts.append(link);
@@ -170,7 +183,7 @@
     refresh();
   }
   function setHash(m) {
-    const url = m && m.cat !== "mine" ? "#" + m.id : location.pathname + location.search;
+    const url = m && !isMine(m) ? "#" + m.id : location.pathname + location.search;
     try { history.replaceState(null, "", url); } catch { /* opened from a file */ }
   }
   function fromHash() {
@@ -187,7 +200,7 @@
   function sidebar() {
     const focus = document.activeElement?.id;
     $("groups").replaceChildren(...groups.map(g => {
-      const list = cats.filter(c => c.group === g.id && (c.id !== "mine" || mine.length));
+      const list = cats.filter(c => c.group === g.id && (!MINE.includes(c) || inCat(c.id).length));
       if (!list.length) return "";
       const on = list.filter(c => shown.has(c.id)).length, open = !closed.has(g.id);
       const fold = el("button", { type: "button", className: "fold", id: "fold-" + g.id }, icon(icons.ui("chevron")), g.name, el("small", { textContent: `${on} / ${list.length}` }));
@@ -270,8 +283,9 @@
   $("zoom-in").onclick = () => map.zoomIn();
   $("zoom-out").onclick = () => map.zoomOut();
   $("zoom-fit").onclick = fit;
+  $("new-kind").append(...MINE.map(c => el("option", { value: c.id, textContent: c.one })));
   $("copy-mine").onclick = () => mine.length
-    ? copy(mine.map(m => "{ " + Object.entries({ id: m.id, cat: "CATEGORY", x: m.x, y: m.y, name: m.name }).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ") + " }").join(",\n"), "Markers copied")
+    ? copy(mine.map(m => "{ " + Object.entries({ id: m.id, cat: catOf[m.cat].data, x: m.x, y: m.y, name: m.name, ...(m.text ? { text: m.text } : {}) }).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ") + " }").join(",\n"), "Markers copied")
     : toast("You have no markers yet");
 
   $("set-size").value = opts.size;
@@ -292,8 +306,9 @@
   map.on("mousemove", e => { if (!$("edit-panel").hidden) $("coords").textContent = `Position: x ${Math.round(e.latlng.lng)}, y ${Math.round(H - e.latlng.lat)}`; });
   map.on("click", e => {
     if ($("edit-panel").hidden || !bounds.contains(e.latlng)) return;
-    const m = { id: "mine-" + Date.now().toString(36), cat: "mine", x: Math.round(e.latlng.lng), y: Math.round(H - e.latlng.lat), name: "My marker" };
-    mine.push(m); store.set("mine", mine); shown.add("mine"); store.set("shown", [...shown]);
+    const cat = $("new-kind").value;
+    const m = { id: "mine-" + Date.now().toString(36), cat, x: Math.round(e.latlng.lng), y: Math.round(H - e.latlng.lat), name: cat === "mine" ? "My marker" : catOf[cat].one };
+    mine.push(m); store.set("mine", mine); shown.add(cat); store.set("shown", [...shown]);
     openId = m.id; refresh(); $("mine-name")?.select();
   });
   addEventListener("keydown", e => {
