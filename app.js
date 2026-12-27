@@ -6,6 +6,9 @@
     node.append(...kids.filter(k => k != null));
     return node;
   };
+  // `image` on a marker or category is a picture that replaces the drawn icon: a file, or a name in `data.images`.
+  const picture = (src, size) => Object.assign(new Image(), { src: data.images?.[src] || src, alt: "", className: size, decoding: "async", draggable: false });
+  const symbol = (cat, m) => m?.image || cat.image ? picture(m?.image || cat.image, "mi") : icon(icons.marker(cat.icon));
   const icon = html => el("template", { innerHTML: html }).content.firstElementChild;
 
   // Saved per browser. Keep these keys so saved progress survives updates.
@@ -84,8 +87,10 @@
       return L.divIcon({ className: "region", iconSize: [120, 24], html: el("span", { className: "name", textContent: title(m) }).outerHTML });
     }
     const box = el("div");
-    box.append(icon(icons.marker(cat.icon)));
+    box.append(symbol(cat, count === 1 && m));
+    if (count === 1 && m.image && !cat.image) box.append(el("i", { className: "corner" }, icon(icons.marker(cat.icon))));
     if (count > 1) box.append(el("b", { className: "badge", textContent: count }));
+    else if (m.tag) box.append(el("b", { className: "level", textContent: m.tag }));
     else if (m.level && opts.levels) box.append(el("b", { className: "level", textContent: "Lv " + m.level }));
     return L.divIcon({ className: "pinned" + (count === 1 && found.has(m.id) ? " found" : ""), iconSize: [s, s], popupAnchor: [0, -s / 2], html: box.innerHTML });
   }
@@ -112,7 +117,7 @@
         const m = items[0], many = items.length > 1;
         const where = many ? L.latLngBounds(items.map(pos)).getCenter() : pos(m);
         const label = many ? `${items.length} ${cat.name}, zoom in` : title(m) + (m.level ? `, level ${m.level}` : "");
-        const pin = L.marker(where, { icon: divIcon(m, items.length), title: cat.label ? "" : label, alt: label, riseOnHover: true, zIndexOffset: cat.label ? -2000 : 0 }).addTo(layer);
+        const pin = L.marker(where, { icon: divIcon(m, items.length), title: cat.label ? "" : label, alt: label, riseOnHover: true, zIndexOffset: cat.label ? -2000 : cat.top ? 500 : 0 }).addTo(layer);
         const node = pin.getElement();
         node.style.setProperty("--c", many ? cat.color : color(m));
         node.setAttribute("aria-label", label);
@@ -146,10 +151,12 @@
       note.oninput = () => { m.text = note.value; store.set("mine", mine); };
       box.append(name, kind, note);
     } else {
-      box.append(el("h3", { textContent: title(m) }));
+      const pic = m.image || cat.image;
+      box.append(el("h3", {}, pic ? picture(pic, "pop-pic") : null, title(m)));
     }
     if (!own) box.append(el("p", { className: "kind", textContent: (cat.name === title(m) ? groupName[cat.group] : cat.name) + (m.level ? ` · Level ${m.level}` : "") }));
     if (m.text && !own) box.append(el("p", { textContent: m.text }));
+    if (m.steps) box.append(el("ol", { className: "steps" }, ...m.steps.map(([name, text]) => el("li", {}, el("b", { textContent: name }), " ", text))));
     if (m.needs) box.append(el("p", { textContent: "Bring these to open the gate:" }), el("ul", {}, ...m.needs.map(n => el("li", { textContent: n }))));
     for (const item of drops(m)) {
       box.append(el("p", { className: "item" }, m.drops ? "Drops " : "Used for ", m.drops ? itemLink(item) : ""));
@@ -187,6 +194,7 @@
   // Opens the search on an item, which lists its recipe and everything that drops it.
   function itemLink(item) {
     const b = el("button", { type: "button", className: "link", textContent: item });
+    if (data.items?.[item]) b.prepend(picture(data.items[item], "item-pic"));
     b.onclick = () => { toggleSide(true); $("search").value = item; search(); $("side").scrollTop = 0; };
     return b;
   }
@@ -227,7 +235,7 @@
       eye.onclick = () => setShown(list.map(c => c.id), !on);
       const tiles = el("div", { className: "tiles", hidden: !open }, ...list.map(c => {
         const items = inCat(c.id), got = items.filter(m => found.has(m.id)).length;
-        const tile = el("button", { type: "button", className: "tile", id: "cat-" + c.id }, icon(icons.marker(c.icon)), el("span", { textContent: c.name }), el("small", { textContent: got ? `${got}/${items.length}` : items.length }));
+        const tile = el("button", { type: "button", className: "tile", id: "cat-" + c.id }, symbol(c), el("span", { textContent: c.name }), el("small", { textContent: got ? `${got}/${items.length}` : items.length }));
         tile.style.setProperty("--c", c.color);
         tile.setAttribute("role", "switch"); tile.setAttribute("aria-checked", shown.has(c.id));
         tile.onclick = () => setShown([c.id], !shown.has(c.id));
@@ -243,23 +251,23 @@
     $("groups").hidden = !!words.length; $("results").hidden = !words.length;
     if (!words.length) return;
     const hits = all().filter(m => {
-      const hay = plain([title(m), catOf[m.cat].name, m.level ? `level ${m.level} lv ${m.level}` : "", m.text, ...(m.needs || []), ...drops(m)].join(" "));
+      const hay = plain([title(m), catOf[m.cat].name, m.level ? `level ${m.level} lv ${m.level}` : "", m.text, ...(m.needs || []), ...(m.steps || []).flat(), ...drops(m)].join(" "));
       return words.every(w => hay.includes(w));
     });
     // Identical spots, such as every Copper Ore, become one result.
     const many = cats.filter(c => c.points && hits.some(m => m.cat === c.id));
     const single = hits.filter(m => !catOf[m.cat].points || (m.name !== catOf[m.cat].name && words.every(w => plain(title(m)).includes(w))));
     const made = Object.keys(recipes).filter(name => words.every(w => plain(name).includes(w)));
-    const cards = made.slice(0, 8).map(name => el("div", { className: "recipe" }, el("h3", { textContent: name }),
+    const cards = made.slice(0, 8).map(name => el("div", { className: "recipe" }, el("h3", {}, data.items?.[name] ? picture(data.items[name], "item-pic") : null, name),
       el("ul", {}, ...Object.entries(recipes[name].needs).map(([item, n]) => el("li", {}, `${n} `, itemLink(item)))),
       recipes[name].note ? el("p", { textContent: recipes[name].note }) : null));
     $("results").replaceChildren(...cards, ...(hits.length ? [...many.map(c => {
-      const b = el("button", { type: "button", className: "result" }, icon(icons.marker(c.icon)), el("span", {}, c.name, el("small", { textContent: `Show all ${inCat(c.id).length} spots on the map` })));
+      const b = el("button", { type: "button", className: "result" }, symbol(c), el("span", {}, c.name, el("small", { textContent: `Show all ${inCat(c.id).length} spots on the map` })));
       b.style.setProperty("--c", c.color);
       b.onclick = () => { if (small()) toggleSide(false); setShown([c.id], true); map.fitBounds(L.latLngBounds(inCat(c.id).map(pos)), { padding: [60, 60], maxZoom: 1 }); };
       return b;
     }), ...single.slice(0, 60).map(m => {
-      const b = el("button", { type: "button", className: "result" }, icon(icons.marker(catOf[m.cat].icon)), el("span", {}, title(m), el("small", { textContent: catOf[m.cat].name + (m.level ? ` · Level ${m.level}` : "") })));
+      const b = el("button", { type: "button", className: "result" }, symbol(catOf[m.cat], m), el("span", {}, title(m), el("small", { textContent: catOf[m.cat].name + (m.level ? ` · Level ${m.level}` : "") })));
       b.style.setProperty("--c", color(m));
       b.onclick = () => goTo(m);
       return b;
