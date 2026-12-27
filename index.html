@@ -56,6 +56,11 @@
     <label class="row"><input id="set-levels" type="checkbox"> Show gathering levels</label>
     <label class="row"><input id="set-found" type="checkbox"> Hide markers I found</label>
     <button id="reset-found" type="button">Reset found markers</button>
+    <h2 class="next">Backup</h2>
+    <p>Your found markers and your own markers are saved in this browser only. Copy a backup to keep it safe or to move it to another device.</p>
+    <button id="backup-copy" type="button">Copy backup</button>
+    <textarea id="backup-text" rows="3" placeholder="Paste a backup here to restore it" aria-label="Backup text" autocomplete="off" spellcheck="false"></textarea>
+    <button id="backup-restore" type="button">Restore backup</button>
   </section>
 
   <section id="edit-panel" class="panel" aria-label="Your markers" hidden>

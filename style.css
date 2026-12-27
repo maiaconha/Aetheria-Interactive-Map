@@ -77,7 +77,7 @@ a { color: var(--hot); }
 .controls.top { top: 12px; }
 .controls.bottom { bottom: 24px; }
 .controls [aria-pressed=true], .controls [aria-expanded=true] { color: #1a1d23; background: var(--hot); }
-.panel { position: absolute; top: 12px; right: 68px; z-index: 1; width: 270px; max-width: calc(100vw - 92px); background: var(--bar); border-radius: 10px; padding: 14px 16px 16px; box-shadow: 0 4px 20px #0008; }
+.panel { max-height: calc(100% - 24px); overflow-y: auto; position: absolute; top: 12px; right: 68px; z-index: 1; width: 270px; max-width: calc(100vw - 92px); background: var(--bar); border-radius: 10px; padding: 14px 16px 16px; box-shadow: 0 4px 20px #0008; }
 .panel h2 { font-size: 17px; margin: 0 0 6px; }
 .panel p { margin: 0 0 10px; color: var(--soft); font-weight: 400; font-size: 14px; }
 .panel .row { display: flex; align-items: center; gap: 10px; min-height: 40px; }
@@ -86,8 +86,10 @@ a { color: var(--hot); }
 .panel input[type=checkbox] { width: 18px; height: 18px; margin: 0; }
 .panel select { flex: 1; color: inherit; font-family: inherit; height: 38px; padding: 0 8px; font-size: 16px; background: var(--tile); border: 1px solid var(--line); border-radius: 8px; }
 .panel button { width: 100%; margin-top: 6px; }
+.panel h2.next { margin-top: 18px; }
+.panel textarea { display: block; width: 100%; margin-top: 10px; padding: 8px 10px; color: inherit; font-family: inherit; font-size: 16px; background: var(--tile); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 
-#notice { position: absolute; left: calc(var(--side-w) + 12px); bottom: 12px; z-index: 1; margin: 0; padding: 6px 12px; max-width: min(420px, calc(100% - var(--side-w) - 90px)); border-radius: 8px; background: #1a1d23e6; color: #fff; font-size: 13px; }
+#notice { position: absolute; left: calc(var(--side-w) + 12px); bottom: 12px; z-index: 0; margin: 0; padding: 6px 12px; max-width: min(420px, calc(100% - var(--side-w) - 90px)); border-radius: 8px; background: #1a1d23e6; color: #fff; font-size: 13px; }
 .side-closed #notice { left: 12px; max-width: calc(100% - 90px); }
 #toast { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); z-index: 4; margin: 0; padding: 10px 16px; border-radius: 8px; background: var(--hot); color: #1a1d23; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90%; }
 #toast.on { opacity: 1; }
